@@ -254,7 +254,7 @@ class Toolbar(QWidget):
         self.setAttribute(Qt.WA_TranslucentBackground, False)
         self.setStyleSheet(PANEL_QSS)
 
-        self.cfg = config_mod.load()
+        self.cfg = config_mod.get()
         self.drive: DriveClient | None = None
         self.last_screenshot: Path | None = None
         self.last_uploaded_id: str | None = None
@@ -685,14 +685,34 @@ class Toolbar(QWidget):
             return
         try:
             self._chrome_proc = launch_debuggable_chrome(port=self.cfg.cdp_port)
-            self._set_status(
-                f"Launched Chrome on port {self.cfg.cdp_port}. Browse to a tab, "
-                f"then click Active tab here."
-            )
         except FileNotFoundError as e:
             self._set_status(f"Could not find Chrome: {e}", error=True)
+            return
         except Exception as e:
             self._set_status(f"Launch failed: {type(e).__name__}: {e}", error=True)
+            return
+        self._set_status(f"Chrome launching, waiting for port {self.cfg.cdp_port}...")
+        self._cdp_poll_attempts = 0
+        if not hasattr(self, "_cdp_poll_timer") or self._cdp_poll_timer is None:
+            self._cdp_poll_timer = QTimer(self)
+            self._cdp_poll_timer.timeout.connect(self._poll_cdp_alive)
+        self._cdp_poll_timer.start(500)
+
+    def _poll_cdp_alive(self) -> None:
+        self._cdp_poll_attempts = getattr(self, "_cdp_poll_attempts", 0) + 1
+        if is_cdp_alive(self.cfg.cdp_port):
+            self._cdp_poll_timer.stop()
+            self._set_status(
+                f"✔ Chrome ready on port {self.cfg.cdp_port}. Browse to a tab, then click Active tab."
+            )
+            return
+        if self._cdp_poll_attempts >= 30:  # 15 seconds
+            self._cdp_poll_timer.stop()
+            self._set_status(
+                f"Chrome started but didn't expose port {self.cfg.cdp_port} within 15s. "
+                "Check that no other instance is using this port.",
+                error=True,
+            )
 
     # ----- Capture: URL (headless) -----
 
@@ -785,11 +805,21 @@ class Toolbar(QWidget):
 
     def on_capture_active_tab(self) -> None:
         if not is_cdp_alive(self.cfg.cdp_port):
-            self._set_status(
-                "No debuggable Chrome on port "
-                f"{self.cfg.cdp_port}. Open Help → Launch CDP Chrome.",
-                error=True,
+            box = QMessageBox(self)
+            box.setWindowTitle("Active tab capture")
+            box.setIcon(QMessageBox.Information)
+            box.setText(f"No debuggable Chrome running on port {self.cfg.cdp_port}.")
+            box.setInformativeText(
+                "Snaplens needs to launch a separate Chrome instance with the "
+                "remote-debugging port enabled. It uses your installed Chrome "
+                "but a separate profile, so it won't conflict with your normal "
+                "browsing.\n\nLaunch it now?"
             )
+            launch_btn = box.addButton("Launch CDP Chrome", QMessageBox.AcceptRole)
+            box.addButton("Cancel", QMessageBox.RejectRole)
+            box.exec()
+            if box.clickedButton() is launch_btn:
+                self.on_launch_cdp_chrome()
             return
         out = screenshots_dir() / default_screenshot_name("active_tab")
         self._set_status("Capturing active tab via CDP...")

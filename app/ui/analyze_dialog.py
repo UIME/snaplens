@@ -58,7 +58,7 @@ class AnalyzeDialog(QDialog):
     def __init__(self, image_path: Path, parent=None):
         super().__init__(parent)
         self.image_path = Path(image_path)
-        self.cfg = config_mod.load()
+        self.cfg = config_mod.get()
         self._worker: _AnalyzeWorker | None = None
 
         self.setWindowTitle("Analyze with Gemini")

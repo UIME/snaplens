@@ -16,7 +16,7 @@ def main() -> int:
     app.setApplicationName("Snaplens")
     app.setQuitOnLastWindowClosed(False)
 
-    cfg = config_mod.load()
+    cfg = config_mod.get()
 
     toolbar = Toolbar()
     toolbar.show()

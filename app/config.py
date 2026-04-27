@@ -34,7 +34,11 @@ class Config:
     extra: dict = field(default_factory=dict)
 
 
+_shared: Config | None = None
+
+
 def load() -> Config:
+    """Read config from disk into a fresh Config object (does not touch the singleton)."""
     if not CONFIG_FILE.is_file():
         return Config()
     try:
@@ -48,7 +52,32 @@ def load() -> Config:
     return cfg
 
 
-def save(cfg: Config) -> None:
+def get() -> Config:
+    """Return the process-wide singleton config. All UI components must use this
+    so that saves from one component are visible to others.
+    """
+    global _shared
+    if _shared is None:
+        _shared = load()
+    return _shared
+
+
+def save(cfg: Config | None = None) -> None:
+    """Persist `cfg` (or the singleton) to disk.
+
+    If `cfg` is a different instance from the singleton, its values are merged
+    into the singleton before writing — that prevents stale in-memory copies
+    from clobbering newer fields written by another component.
+    """
+    global _shared
+    if cfg is None:
+        cfg = get()
+    if _shared is not None and cfg is not _shared:
+        for k, v in asdict(cfg).items():
+            setattr(_shared, k, v)
+        cfg = _shared
+    else:
+        _shared = cfg
     CONFIG_FILE.write_text(
         json.dumps(asdict(cfg), indent=2, ensure_ascii=False),
         encoding="utf-8",

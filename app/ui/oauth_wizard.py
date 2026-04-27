@@ -23,8 +23,11 @@ WIZARD_INTRO_HTML = """
 <p>Snaplens uploads to <b>your</b> Google Drive using <b>your own</b> OAuth client —
 Google requires this for desktop apps that aren't formally verified. It's a free,
 one-time setup; takes ~5 minutes of clicking.</p>
-<p>This wizard opens each Google page for you. Do the steps, then drop the
-downloaded JSON file in the box at the bottom.</p>
+<p>This wizard opens each Google page for you. Do the steps below in order, then
+drop the downloaded JSON file in the box at the bottom.</p>
+<p style="color:#9aa3b2; font-size:11px;">
+For a longer walkthrough with every click named, screenshots, and common-error fixes,
+see <code>docs/OAUTH_SETUP.md</code> in the Snaplens folder.</p>
 """
 
 
@@ -46,7 +49,9 @@ def _build_step(num: int, title: str, body: str, button_text: str, url: str) -> 
 
     text = QVBoxLayout()
     title_label = QLabel(f"<b>{title}</b>")
+    title_label.setTextFormat(Qt.RichText)
     body_label = QLabel(body)
+    body_label.setTextFormat(Qt.RichText)
     body_label.setWordWrap(True)
     body_label.setStyleSheet("color: #c9c9d3;")
     text.addWidget(title_label)
@@ -134,34 +139,49 @@ class OAuthWizardDialog(QDialog):
             (
                 1,
                 "Create a Google Cloud project",
-                "Open the Cloud Console, click the project picker (top-left), "
-                "and create a new project (any name, e.g. snaplens).",
+                "Sign in if needed. At the top of the page, click the "
+                "project picker (next to the 'Google Cloud' logo) → "
+                "<b>NEW PROJECT</b> → name it <code>snaplens</code> → "
+                "<b>CREATE</b>. Then click the picker again and "
+                "<b>select</b> the new project — projects don't auto-switch "
+                "after creation.",
                 "Open Cloud Console",
                 "https://console.cloud.google.com/",
             ),
             (
                 2,
                 "Enable the Google Drive API",
-                "On the Library page, find 'Google Drive API' and click Enable. "
-                "Make sure your snaplens project is selected at the top.",
+                "On the page that opens, make sure your <code>snaplens</code> "
+                "project is selected at the top, then click the big blue "
+                "<b>ENABLE</b> button. The page changes to a management "
+                "view — that means it's enabled.",
                 "Open Drive API",
                 "https://console.cloud.google.com/apis/library/drive.googleapis.com",
             ),
             (
                 3,
                 "Configure the OAuth consent screen",
-                "Click 'Get started' if needed → App name = Snaplens, "
-                "User support email = your email, Audience = External, "
-                "Developer email = your email. Then go to Audience → "
-                "Test users → Add users → add your own Gmail.",
+                "If you see <i>'Google Auth Platform not configured yet'</i>, "
+                "click <b>Get started</b>. Fill in: App name = "
+                "<code>Snaplens</code>, support email = your email, "
+                "Audience = <b>External</b> (the only choice for personal "
+                "Gmail), Developer email = your email. <br><br>"
+                "<b>Critical:</b> after that, click <b>Audience</b> in the "
+                "left sidebar → <b>Test users</b> → <b>+ Add users</b> → "
+                "add your own Gmail. Without this Google will refuse to "
+                "log you into your own app.",
                 "Open Auth Platform",
                 "https://console.cloud.google.com/auth",
             ),
             (
                 4,
                 "Create an OAuth Desktop client",
-                "Go to Clients → + Create client → Application type: "
-                "Desktop app → Create. Download the JSON.",
+                "In the left sidebar click <b>Clients</b> → "
+                "<b>+ Create client</b> → Application type: <b>Desktop app</b> "
+                "(not Web application!) → name it <code>Snaplens Desktop</code> "
+                "→ <b>Create</b>. A popup shows the client info — click "
+                "<b>Download JSON</b>. Don't worry about the long filename — "
+                "Snaplens picks it up automatically.",
                 "Open Clients",
                 "https://console.cloud.google.com/auth/clients",
             ),

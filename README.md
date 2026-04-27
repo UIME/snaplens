@@ -83,6 +83,10 @@ The in-app **OAuth wizard** walks you through it:
 You can sign out, switch accounts, or open the wizard again any time from the
 Help (`?`) dialog.
 
+> **First time setting up a Google Cloud project? Read
+> [`docs/OAUTH_SETUP.md`](docs/OAUTH_SETUP.md) for the full walkthrough** — every
+> click named, common errors fixed, troubleshooting included.
+
 ## AI analysis with Gemini
 
 Click the **🤖** button in the title bar after a capture. The dialog has

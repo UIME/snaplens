@@ -2,6 +2,11 @@
 
 > **AI screen capture, straight to your Drive.**
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![Platform: Windows | macOS](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey.svg)](#requirements)
+[![Built with Claude Code](https://img.shields.io/badge/built%20with-Claude%20Code-D97757.svg)](https://claude.com/claude-code)
+
 A small hobby desktop tool that captures full-page web screenshots, regions, or
 windows on your screen, lets a vision model describe what it sees, and uploads
 the result to your Google Drive folder of choice.
@@ -155,8 +160,8 @@ the Chromium download if Chrome is detected, and runs `python -m app.main`.
 
 ## Credits
 
-Built by **Frunze Altunyan** with code-generation assistance from
-**[Claude](https://www.anthropic.com/claude)** (Anthropic) via
+Built by **[Frunze Altunyan](https://github.com/UIME)** with code-generation
+assistance from **[Claude](https://www.anthropic.com/claude)** (Anthropic) via
 [Claude Code](https://claude.com/claude-code).
 
 Standing on the shoulders of: [PySide6](https://www.qt.io/qt-for-python),
@@ -171,5 +176,7 @@ Standing on the shoulders of: [PySide6](https://www.qt.io/qt-for-python),
 
 ## Support
 
-If Snaplens saved you some clicks, you can sponsor on GitHub or just star the
-repo — totally optional, no pressure.
+If Snaplens saved you some clicks, you can ⭐ star the
+[repo](https://github.com/UIME/snaplens), open issues with feedback, or — if
+[GitHub Sponsors](https://github.com/sponsors/UIME) is set up — sponsor.
+Totally optional, no pressure.
